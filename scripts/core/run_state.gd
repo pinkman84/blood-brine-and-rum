@@ -50,6 +50,7 @@ var blockade_left := 0  # blockade ships still to fight, one straight after anot
 var loot_pending := ""  # "battle" or "elite": we've won and are choosing our plunder
 var loot_faction := ""  # whose ship it was (her faction's augments can turn up)
 var battles_won: int = 0
+var battle_pending := false  # a fight has started; continuing the voyage starts it again
 var practice := false  # Stumps' practice battle: never saved (see GameState.start_practice)
 
 
@@ -126,6 +127,7 @@ func to_dict() -> Dictionary:
 		"boss_pending": boss_pending,
 		"blockade_left": blockade_left,
 		"battles_won": battles_won,
+		"battle_pending": battle_pending,
 	}
 
 
@@ -155,6 +157,7 @@ static func from_dict(data: Dictionary) -> RunState:
 	for ammo_id: Variant in saved_ammo:
 		run.ammo[str(ammo_id)] = int(saved_ammo[ammo_id])
 	run.battles_won = int(data.get("battles_won", 0))
+	run.battle_pending = bool(data.get("battle_pending", false))
 	run.prisoners = int(data.get("prisoners", 0))
 	run.morale = int(data.get("morale", Morale.START))
 	run.rum = int(data.get("rum", Morale.START_RUM))

@@ -33,6 +33,11 @@ var last_run_summary: Dictionary = {}
 
 
 func change_screen(to: Screen) -> void:
+	if to == Screen.BATTLE and run != null:
+		# Saved as the fight begins, with who we're fighting already set up:
+		# quit mid-fight and continuing starts the same fight again.
+		run.battle_pending = true
+		SaveSystem.save_run(run)
 	var from := current_screen
 	current_screen = to
 	get_tree().change_scene_to_file(SCREEN_SCENES[to])
@@ -74,6 +79,8 @@ func continue_run() -> void:
 		change_screen(Screen.MENU)
 	elif run.route.size() < run.sea_number:
 		change_screen(Screen.SEA_CHART)  # we quit while choosing the next sea
+	elif run.battle_pending:
+		change_screen(Screen.BATTLE)  # we left in the middle of a fight
 	elif run.loot_pending != "":
 		change_screen(Screen.LOOT)  # we quit while sharing out the plunder
 	elif run.forced_event != "":
@@ -175,6 +182,13 @@ func end_run(won: bool) -> void:
 	change_screen(Screen.GAME_OVER)
 
 
+## Back to the menu without saving (leaving a fight: the voyage on disk is
+## as it was when the fight began).
+func leave_to_menu() -> void:
+	run = null
+	change_screen(Screen.MENU)
+
+
 func save_and_quit_to_menu() -> void:
 	if run != null:
 		SaveSystem.save_run(run)
@@ -184,5 +198,5 @@ func save_and_quit_to_menu() -> void:
 
 # Save if the window is closed mid-run.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and run != null:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and run != null and current_screen != Screen.BATTLE:
 		SaveSystem.save_run(run)

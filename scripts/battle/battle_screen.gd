@@ -157,6 +157,7 @@ func _ready() -> void:
 	var run: RunState = GameState.run
 	var ship_data := Data.get_item("ships", run.ship_id)
 	_enemy_data = _pick_enemy(run.sea_number)
+	run.battle_pending = false  # only in memory: on disk the fight stays pending until it's over
 	player = BattleShip.from_run(run, ship_data)
 	if _cheats_on:
 		_apply_cheats()
