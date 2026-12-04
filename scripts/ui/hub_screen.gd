@@ -1,6 +1,7 @@
 extends ScreenBase
 ## The home port, between voyages (see Hub). Spend doubloons to build and
-## improve its places, see which ships you've earned, and set sail.
+## improve its places, see which ships you've earned, talk to the people
+## (Hub.chatter, data/chatter), and set sail.
 
 var _note := ""
 
@@ -11,6 +12,9 @@ func _title() -> String:
 
 func _build() -> void:
 	add_button("Set sail", GameState.change_screen.bind(GameState.Screen.SHIP_SELECT))
+	for person: Dictionary in Data.get_all("chatter"):
+		if Hub.is_about(person):
+			add_button("Talk to %s, %s" % [person["name"], person.get("title", "")], _talk.bind(str(person["id"])))
 	for place: Dictionary in Data.get_all("hub"):
 		var id := str(place["id"])
 		var cost := Hub.next_cost(id)
@@ -39,6 +43,11 @@ func refresh() -> void:
 	var ready := ships.filter(Hub.ship_unlocked).size()
 	lines.append("Ships ready to sail: %d of %d. Set sail to see how to earn the rest." % [ready, ships.size()])
 	_info.text = "\n".join(lines)
+
+
+func _talk(id: String) -> void:
+	_note = Hub.chatter(id)
+	refresh()
 
 
 func _improve(id: String) -> void:

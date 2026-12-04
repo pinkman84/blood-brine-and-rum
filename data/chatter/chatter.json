@@ -1,0 +1,62 @@
+[
+  {
+    "id": "stumps",
+    "name": "Stumps",
+    "title": "a veteran pirate, on the quay",
+    "place": "",
+    "lines": [
+      {"text": "Two eyes, two legs, two arms, all of 'em gone for a good cause. Well. For a cause. Want a lesson in the old trade? Take her out past the reef and I'll show ye.", "after": "", "min": 0},
+      {"text": "Back in me glory days we'd sail rings round a Company packet before breakfast. Fire when she's loaded, not before. Patience is a broadside, lad.", "after": "", "min": 0},
+      {"text": "The Company'll never stop. Not while you've got that Horn. I lost me last eye to a Company marine who wanted it. Didn't get it, mind.", "after": "", "min": 0},
+      {"text": "Back already? Every captain comes home with less than they left with. Ship, crew, sense. Go again.", "after": "voyages", "min": 2},
+      {"text": "The South China Sea, they're saying! The Company's own home waters, and you came out of them alive. I'd buy ye a drink, but me arms are wooden.", "after": "reached_final_sea", "min": 1},
+      {"text": "The Sovereign at the bottom of the sea! I've waited forty years to hear that. Every pirate from here to Madagascar is drinking your health tonight.", "after": "victories", "min": 1}
+    ]
+  },
+  {
+    "id": "barkeep",
+    "name": "Mags",
+    "title": "behind the bar of the Drunken Gull",
+    "place": "tavern",
+    "lines": [
+      {"text": "Good crews drink here because good crews drink here. Keep the place busy and the best hands come looking for a berth.", "after": "", "min": 0},
+      {"text": "Company men came asking about a horn last week. I told them the only horn in here is the one on the goat out back.", "after": "", "min": 0},
+      {"text": "They're singing about you, you know. Badly. But they're singing.", "after": "reached_final_sea", "min": 1},
+      {"text": "Free rum for every crew in the Cay tonight, on account of the Sovereign. Don't tell the Brotherhood I said free.", "after": "victories", "min": 1}
+    ]
+  },
+  {
+    "id": "cartographer",
+    "name": "Inky Silas",
+    "title": "the cartographer, up to his elbows in ink",
+    "place": "cartographer",
+    "lines": [
+      {"text": "Every X on a chart was put there by someone who meant to come back. Most didn't. Their loss, your gain.", "after": "", "min": 0},
+      {"text": "With that Horn you can sail any course you like. The sea's a web, not a road. Use it.", "after": "", "min": 0},
+      {"text": "I've drawn the South China Sea from the tales you brought back. First honest chart of it in a hundred years.", "after": "reached_final_sea", "min": 1}
+    ]
+  },
+  {
+    "id": "carpenter",
+    "name": "Chips",
+    "title": "the carpenter, planing a new strake",
+    "place": "carpenter",
+    "lines": [
+      {"text": "Oak, pitch and copper nails. A ship's only as good as the wood between you and the sea.", "after": "", "min": 0},
+      {"text": "Fires and leaks'll kill you quicker than shot. Keep enough hands aboard to fight both.", "after": "", "min": 0},
+      {"text": "You brought her home again, in pieces. I'll make her better than new. Well, better than old.", "after": "voyages", "min": 2}
+    ]
+  },
+  {
+    "id": "old_captain",
+    "name": "Captain Greaves",
+    "title": "the old captain, on his porch",
+    "place": "old_captain",
+    "lines": [
+      {"text": "In my day a crew followed a captain because they'd rather die than disappoint him. Now they want rum. Give them rum.", "after": "", "min": 0},
+      {"text": "The Company wants the whole sea to itself: every cargo, every port, every life. The likes of us are what's left in the gaps.", "after": "", "min": 0},
+      {"text": "Jonas Pike, a turncoat. Never trusted him. Never trusted anyone, mind. Kept me alive.", "after": "quest_pike", "min": 1},
+      {"text": "You did it. The Company's broken in these waters, and the gaps are ours again. Sit with me a while. Then go and live.", "after": "victories", "min": 1}
+    ]
+  }
+]
