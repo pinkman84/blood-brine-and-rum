@@ -4,6 +4,7 @@ extends ScreenBase
 ## (Hub.chatter, data/chatter), and set sail.
 
 var _note := ""
+var _chat := ""  # what someone just said; shown in place of the list of places
 
 
 func _title() -> String:
@@ -36,6 +37,10 @@ func refresh() -> void:
 	if _note != "":
 		lines.append(_note)
 	lines.append("")
+	if _chat != "":
+		lines.append(_chat)
+		_info.text = "\n".join(lines)
+		return
 	for place: Dictionary in Data.get_all("hub"):
 		var id := str(place["id"])
 		var first := str((place.get("levels", [""]) as Array)[0])
@@ -49,11 +54,12 @@ func refresh() -> void:
 
 
 func _talk(id: String) -> void:
-	_note = Hub.chatter(id)
+	_chat = Hub.chatter(id)
 	refresh()
 
 
 func _improve(id: String) -> void:
+	_chat = ""
 	if Hub.improve(id):
 		_note = "Done. %s" % Data.get_item("hub", id).get("description", "")
 	for b in _buttons.get_children():
