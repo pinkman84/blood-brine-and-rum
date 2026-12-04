@@ -6,7 +6,7 @@ Context for Claude sessions working on **Blood, Brine & Rum**. Read this first. 
 
 A PC pirate roguelite in Godot 4.7 (GDScript), inspired by FTL, Slay the Spire and Hades. Working title "Brine & Blackpowder" is pinned as an alternative; the repo uses "Blood, Brine & Rum". Low-res pixel art later (placeholders are drawn in code for now), with high-quality explosions and effects on top. Target: Steam Early Access with 3 seas.
 
-**Story.** Every voyage starts with you holding the **Aeolus Horn**, an ancient artifact: blow it and the wind blows the way you point it. That's why you can sail any route on the map. The **Honourable Trading Company** ("the Company") knows you have it and will stop at nothing to take it. Its reputation with you is fixed at Hostile (Hated in a stolen Company ship) and nothing changes it. The Company hunt meter is them tracking the Horn. The final boss is the Company flagship.
+**Story.** Every voyage starts with you holding the **Aeolus Horn**, an ancient artifact: blow it and the wind blows the way you point it. That's why you can sail any route on the map. The **Honourable Trading Company** ("the Company") knows you have it and will stop at nothing to take it. Its reputation with you is fixed at Hostile (Hated in a stolen Company ship) and nothing changes it. The Company hunt meter is them tracking the Horn. The final boss is the Company flagship. The ending is kept simple: sink her, escape the Company for good, and pirates everywhere rejoice that their way of life goes on (`Voyage.EPILOGUE`).
 
 **A run:** 5 of 7 seas, 60-90 minutes. Each sea is an FTL-style web of ~23 nodes; you sail to any neighbour (forwards, sideways or back), each move costing a day, a rum ration and Company hunt. A faction-owned port sits on a strait in the middle of every sea; an elite captain guards the exit. At each exit you pick the next sea on a sea chart. The last sea is always the South China Sea: all Company ships, a fortress port, a two-frigate blockade, then the flagship.
 
@@ -31,7 +31,7 @@ A PC pirate roguelite in Godot 4.7 (GDScript), inspired by FTL, Slay the Spire a
 
 ## Code map
 
-Autoloads (set in `project.godot`): `Data`, `SaveSystem`, `GameState`.
+Autoloads (set in `project.godot`): `Data`, `SaveSystem`, `GameState`, `PauseMenu` (`scripts/core/pause_menu.gd`: the Esc pause menu and the sound menu, volumes in `user://settings.cfg`).
 
 | Area | Files |
 | --- | --- |
@@ -42,7 +42,8 @@ Autoloads (set in `project.godot`): `Data`, `SaveSystem`, `GameState`.
 | Morale, events, reputation, perks, home port | `scripts/core/morale.gd`, `events.gd` (requirements and effects of event choices), `reputation.gd`, `perks.gd` (relics, upgrades and augments: `Perks.add` / `Perks.mult`), `augments.gd` (slots, rarity rolls, cargo), `hub.gd` (home port, ship unlocks, quests, specialist ranks) |
 | Sea map | `scripts/map/sea_map_gen.gd` (generator), `sea_map_screen.gd` (fog, movement, ambushes), `sea_chart_screen.gd` |
 | Battle | `scripts/battle/battle_screen.gd` (the big one: setup, enemy picking, stations, firing, AI, boarding UI, hailing, victory and defeat), `battle_ship.gd`, `battle_crew.gd`, `damage_control.gd`, `boarding.gd`, `boss_fight.gd`, `ship_view.gd` (drawing), `battle_vfx.gd` (particles) |
-| Other screens | `scripts/ui/`: `screen_base.gd` (placeholder layout: info on the left, a scrolling column of buttons on the right; `offer_augment` is the shared fit-or-swap prompt), ship select, port (`shop_screen.gd`), outpost, event, loot, home port (`hub_screen.gd`), menu, game over |
+| Other screens | `scripts/ui/`: `screen_base.gd` (placeholder layout: info on the left, a scrolling column of buttons on the right; `offer_augment` is the shared fit-or-swap prompt), ship select, port (`shop_screen.gd`), outpost, event, loot, home port (`hub_screen.gd`; who to talk to is `data/chatter`, lines unlocked by `meta` milestones, see `Hub.chatter`), ship screen (`ship_screen.gd`, shown after every node by `finish_node`: crew posts, loaded shot, repairs at sea, throwing augments over), menu, game over |
+| Practice | `scripts/battle/stumps_lessons.gd`: Stumps' tutorial fight against the `practice_skiff`, started from the home port by `GameState.start_practice`; `run.practice` runs are never saved and can't be lost |
 
 Data (`data/<category>/*.json`, arrays of objects with an `id`): ammo, ships, enemies, layouts, crew, names, factions, events, seas, relics, upgrades, outposts, hub, quests, augments, cargo. Most content and tuning lives here. Each script's header comment documents the fields it reads.
 
@@ -81,12 +82,11 @@ func _ready() -> void:
 
 In-game testing aids (both in `battle_screen.gd`, to be switched off before release): **B** = lash the ships together (`DEBUG_BOARDING`), **T** = god mode (`DEBUG_CHEATS`: 999 hull and hands, 1-second reloads, 99 of each ammo).
 
-## Status (November 2026)
+## Status (December 2026)
 
-Built and merged: Phases 0-8a. Ship augments are merged; faction augments are built (awaiting review). Core battles, boarding, crew and morale; the map, events, storms, treasure, ports and forts; factions and reputation; faction rosters; plunder, relics, the shipyard and outposts; the home port and ship unlocks; the last sea, blockade and flagship.
+Built and merged: Phases 0-8a. Ship and faction augments are merged. Built on this branch (awaiting review): home port chatter and the simple ending, the ship screen between nodes, Stumps' practice fight, the pause and sound menus, and battles that restart if you leave mid-fight (`run.battle_pending`). Core battles, boarding, crew and morale; the map, events, storms, treasure, ports and forts; factions and reputation; faction rosters; plunder, relics, the shipyard and outposts; the home port and ship unlocks; the last sea, blockade and flagship.
 
 Next, roughly in order (confirm with Aidan):
-- **Phase 8 remainder:** story beats across runs (home port characters with new lines after milestones), branching endings (the Horn's fate).
-- **A ship screen** to inspect relics, upgrades and crew.
+- **Flesh out each piece** of the bare-bones flow with Aidan, one at a time (more chatter as art arrives; the story stays simple).
 - **Combat depth before tuning:** weather in battle, sea swell, timing. Fights are currently too easy to just "fit and hit".
 - **Tuning pass**, then art (Phase 9), audio (10) and polish (11).
