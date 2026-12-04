@@ -23,6 +23,7 @@ const SCREEN_SCENES := {
 }
 
 const STARTING_SHIP := "sloop"
+const PRACTICE_ENEMY := "practice_skiff"  # Stumps' practice target (data/enemies)
 
 signal screen_changed(from: Screen, to: Screen)
 
@@ -51,6 +52,20 @@ func start_new_run(ship_id := STARTING_SHIP) -> void:
 	SaveSystem.save_meta()
 	SaveSystem.save_run(run)
 	change_screen(Screen.SEA_MAP)
+
+
+## Stumps' practice battle: a throwaway run in this ship against a battered
+## skiff. Never saved, so a voyage in progress is safe on disk.
+func start_practice(ship_id: String) -> void:
+	run = RunState.new_run(Data.get_item("ships", ship_id))
+	run.practice = true
+	run.forced_enemy = PRACTICE_ENEMY
+	change_screen(Screen.BATTLE)
+
+
+func end_practice() -> void:
+	run = null
+	change_screen(Screen.HUB)
 
 
 func continue_run() -> void:

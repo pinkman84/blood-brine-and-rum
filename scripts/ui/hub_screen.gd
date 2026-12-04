@@ -12,6 +12,9 @@ func _title() -> String:
 
 func _build() -> void:
 	add_button("Set sail", GameState.change_screen.bind(GameState.Screen.SHIP_SELECT))
+	for ship: Dictionary in Data.get_all("ships"):
+		if Hub.ship_unlocked(ship):
+			add_button("Practise with Stumps in the %s" % str(ship["name"]).to_lower(), GameState.start_practice.bind(str(ship["id"])))
 	for person: Dictionary in Data.get_all("chatter"):
 		if Hub.is_about(person):
 			add_button("Talk to %s, %s" % [person["name"], person.get("title", "")], _talk.bind(str(person["id"])))

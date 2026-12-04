@@ -27,6 +27,8 @@ func has_run() -> bool:
 
 
 func save_run(run: RunState) -> void:
+	if run.practice:
+		return  # a practice run never touches the saved voyage
 	_write(RUN_PATH, run.to_dict())
 
 

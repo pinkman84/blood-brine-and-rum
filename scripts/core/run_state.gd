@@ -50,6 +50,7 @@ var blockade_left := 0  # blockade ships still to fight, one straight after anot
 var loot_pending := ""  # "battle" or "elite": we've won and are choosing our plunder
 var loot_faction := ""  # whose ship it was (her faction's augments can turn up)
 var battles_won: int = 0
+var practice := false  # Stumps' practice battle: never saved (see GameState.start_practice)
 
 
 static func new_run(ship: Dictionary) -> RunState:
