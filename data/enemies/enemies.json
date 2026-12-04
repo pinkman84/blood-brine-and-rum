@@ -703,5 +703,26 @@
       "great_gun_damage": 0.25,
       "breather_hull": 0.3
     }
+  },
+  {
+    "id": "practice_skiff",
+    "name": "Battered skiff",
+    "faction": "rivals",
+    "special": true,
+    "max_hull": 30,
+    "guns_per_side": 2,
+    "reload_time": 16,
+    "accuracy": 0.35,
+    "gold_reward": 0,
+    "hull_color": "7a6a55",
+    "sail_color": "b8ad94",
+    "flag_color": "5a5a5a",
+    "max_sails": 12,
+    "evasion": 0.02,
+    "layout": "sloop",
+    "crew": [],
+    "max_hands": 30,
+    "flees_at": 0.0,
+    "boards": false
   }
 ]

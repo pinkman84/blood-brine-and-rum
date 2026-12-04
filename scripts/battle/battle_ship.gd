@@ -73,6 +73,8 @@ static func from_run(run: RunState, ship: Dictionary) -> BattleShip:
 	s.max_hands = run.max_hands
 	s.morale_factor = Morale.factor(run.morale)
 	s.ammo = run.ammo.duplicate()
+	if BattleShip.is_free_ammo(run.loaded_ammo) or int(s.ammo.get(run.loaded_ammo, 0)) > 0:
+		s.selected_ammo = run.loaded_ammo  # chosen on the ship screen
 	# Relics and upgrades (see Perks).
 	s.guns += roundi(Perks.add(run, "guns"))
 	s.base_evasion += Perks.add(run, "evasion")

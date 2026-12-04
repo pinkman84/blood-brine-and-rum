@@ -33,6 +33,36 @@ const LEVEL_BONUS := 0.25  # each level above 1 makes a specialist's buffs this 
 const HIRE_PER_LEVEL := 10  # extra gold to hire, per level above 1
 
 
+# --- Chatter ----------------------------------------------------------------
+# The people of the home port (data/chatter): { id, name, title, place, lines }.
+# "place" is the hub place they belong to ("" = always there); they're only
+# about once it's built. Each line { text, after, min } is said only once the
+# meta key `after` is at least `min` (e.g. "victories" 1), so new lines turn
+# up after milestones. Lines are said in order, round and round.
+
+static var _said := {}  # character id -> how many lines they've said this session
+
+
+static func is_about(person: Dictionary) -> bool:
+	var place := str(person.get("place", ""))
+	return place == "" or level(place) > 0
+
+
+## Their next line, as "Name: text".
+static func chatter(id: String) -> String:
+	var person := Data.get_item("chatter", id)
+	var lines: Array[String] = []
+	for l: Dictionary in person.get("lines", []):
+		var key := str(l.get("after", ""))
+		if key == "" or SaveSystem.meta_int(key) >= int(l.get("min", 1)):
+			lines.append(str(l["text"]))
+	if lines.is_empty():
+		return ""
+	var n := int(_said.get(id, 0))
+	_said[id] = n + 1
+	return "%s: \"%s\"" % [person.get("name", id), lines[n % lines.size()]]
+
+
 # --- Home port --------------------------------------------------------------
 
 static func level(id: String) -> int:

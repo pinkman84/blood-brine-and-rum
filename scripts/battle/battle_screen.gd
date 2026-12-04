@@ -34,6 +34,10 @@ extends Node
 ## ship running from us escapes that much slower) and the black flag (the
 ## enemy's morale_factor). Only the player's ship has them for now.
 ##
+## Practice (GameState.start_practice): Stumps' lessons (stumps_lessons.gd)
+## pause the fight to teach the basics, and the end goes back home instead
+## of to plunder or the game-over screen.
+##
 ## Controls: SPACE pause, F arm the next broadside, C come about,
 ## R make sail, G throw grapples or cut ropes, click a specialist then a room
 ## to move them, right-click to deselect.
@@ -144,6 +148,7 @@ var _elite_fight := false  # the sea's exit fight: richer plunder
 var _can_parley := false  # an ordinary encounter: she might hail us first (see Reputation)
 var _cheat_button: Button
 var _sniper_t := 0.0
+var _lessons: StumpsLessons = null  # Stumps' practice battle
 static var _cheats_on := false  # testing: stays on for the rest of the session once pressed
 
 
@@ -152,6 +157,7 @@ func _ready() -> void:
 	var run: RunState = GameState.run
 	var ship_data := Data.get_item("ships", run.ship_id)
 	_enemy_data = _pick_enemy(run.sea_number)
+	run.battle_pending = false  # only in memory: on disk the fight stays pending until it's over
 	player = BattleShip.from_run(run, ship_data)
 	if _cheats_on:
 		_apply_cheats()
@@ -181,6 +187,10 @@ func _ready() -> void:
 		_arena.add_child(_boss)
 		_enemy_reload_bar.visible = false  # her three banks keep their own time
 		_enemy_reload_other.visible = false
+	if GameState.run.practice:
+		_lessons = StumpsLessons.new()
+		add_child(_lessons)
+		_lessons.setup(self, _ui_root)
 	_update_stations()
 	_refresh_ui()
 	if _intro_note != "":
@@ -231,6 +241,8 @@ func _process(delta: float) -> void:
 		_enemy_board_think(delta)
 	_enemy_crew_think(delta)
 	_tick_snipers(delta)
+	if _lessons != null:
+		_lessons.tick(delta)
 	var guns_free := not _boarding.guns_silent()
 	if guns_free and player.can_fire() and (player.armed or player.auto_fire):
 		_fire(player, enemy, _player_view, _enemy_view)
@@ -292,61 +304,13 @@ func _enemy_crew_entries() -> Array:
 	return entries
 
 
-## Puts each specialist back at the post they held at the end of the last
-## battle, or else at their trained station, or else anywhere free.
+## Puts each specialist where they belong (see BattleCrew.place_all).
 func _place_crew(view: ShipView, members: Array) -> Array:
-	var placed: Array = []
-	for m: Dictionary in members:
-		var c := BattleCrew.new()
-		c.crew_name = str(m.get("name", ""))
-		c.role = str(m.get("role", ""))
-		c.level = int(m.get("level", 1))
-		c.health = float(m.get("health", BattleCrew.MAX_HEALTH))
-		c.source = m
-		c.color = Color.from_string(str(Data.get_item("crew", c.role).get("color", "")), Color.WHITE)
-		var room: Dictionary = {}
-		var post := view.room_by_id(str(m.get("post", "")))
-		if not post.is_empty() and _free_cell(view, post, placed, null) != null:
-			room = post
-		if room.is_empty():
-			room = _station_room(view, c.station(), placed)
-		if room.is_empty():
-			for r in view.rooms:
-				if _free_cell(view, r, placed, null) != null:
-					room = r
-					break
-		var cell: Vector2 = Vector2.ZERO
-		if not room.is_empty():
-			cell = _free_cell(view, room, placed, null)
-		c.room_id = str(room.get("id", ""))
-		c.pos = cell
-		c.target = cell
-		placed.append(c)
-	return placed
+	return BattleCrew.place_all(view, members)
 
 
-func _station_room(view: ShipView, station: String, crew: Array) -> Dictionary:
-	if station == "guns":
-		var guns := view.gun_room("starboard")  # every battle starts starboard side on
-		if not guns.is_empty() and _free_cell(view, guns, crew, null) != null:
-			return guns
-	for room in view.rooms:
-		if room["type"] == station and _free_cell(view, room, crew, null) != null:
-			return room
-	return {}
-
-
-## A spot in the room nobody is standing on or heading to. Null if the room is full.
 func _free_cell(view: ShipView, room: Dictionary, crew: Array, mover: BattleCrew) -> Variant:
-	for cell in view.cells_of(room):
-		var taken := false
-		for c: BattleCrew in crew:
-			if c != mover and c.alive and c.target.distance_to(cell) < 1.0:
-				taken = true
-				break
-		if not taken:
-			return cell
-	return null
+	return BattleCrew.free_cell(view, room, crew, mover)
 
 
 func _on_ship_clicked(local_point: Vector2) -> void:
@@ -924,6 +888,9 @@ func _enemy_board_think(delta: float) -> void:
 
 ## We took her by boarding. Her surviving hands are now our prisoners.
 func _show_boarding_victory(prisoners: int) -> void:
+	if _lessons != null:
+		_lessons.finish(true)
+		return
 	var run: RunState = GameState.run
 	var gold := roundi(int(_enemy_data.get("gold_reward", 10)) * STRUCK_GOLD * Perks.mult(run, "gold"))
 	var patched := _write_back(true)
@@ -1132,6 +1099,8 @@ func _tick_snipers(delta: float) -> void:
 func _check_end() -> void:
 	if _over:
 		return
+	if _lessons != null:
+		_lessons.hold(player, enemy)  # nobody goes down before Stumps has had his say
 	if _boss != null:
 		enemy.hands = maxi(1, enemy.hands)  # she doesn't strike; she has to be sunk
 		if enemy.hull <= 0 and _boss.hull_gone():
@@ -1234,6 +1203,9 @@ func _port_name() -> String:
 
 
 func _show_victory(captured: bool) -> void:
+	if _lessons != null:
+		_lessons.finish(true)
+		return
 	var run: RunState = GameState.run
 	var gold := roundi(int(_enemy_data.get("gold_reward", 10)) * Perks.mult(run, "gold"))
 	if captured:
@@ -1298,6 +1270,9 @@ func _go_ashore() -> void:
 
 ## Someone got away. Nobody is paid and nothing is mended; the damage stays.
 func _show_escape(we_ran: bool) -> void:
+	if _lessons != null:
+		_lessons.finish(false)
+		return
 	_write_back(false)
 	var text := "You slip away under full sail." if we_ran else "The %s escapes into the haze." % enemy.display_name
 	text += "\nHull %d/%d. Hands left: %d." % [player.hull, player.max_hull, player.hands]
@@ -1390,6 +1365,9 @@ func _hide_log(timer: SceneTreeTimer) -> void:
 
 
 func _show_defeat(text: String) -> void:
+	if _lessons != null:
+		_lessons.finish(false)
+		return
 	_show_result(text, "Abandon ship", GameState.end_run.bind(false))
 
 

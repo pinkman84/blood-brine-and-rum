@@ -18,7 +18,7 @@ func refresh() -> void:
 		Hub.doubloons(),
 	]
 	if str(s.get("epilogue", "")) != "":
-		_info.text = str(s["epilogue"]) + "\n\n" + _info.text
+		_info.text += "\n\n" + str(s["epilogue"])
 	var unlocked: Array = s.get("unlocked", [])
 	if not unlocked.is_empty():
 		_info.text += "\n\nA new ship is waiting at home: %s." % ", ".join(unlocked)

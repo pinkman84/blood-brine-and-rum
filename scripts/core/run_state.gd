@@ -42,6 +42,7 @@ var reputation: Dictionary = {}  # faction id -> -100..100 (see Reputation)
 var relics: Array = []  # relic ids we carry (see Perks)
 var upgrades: Dictionary = {}  # upgrade id -> level bought (see Perks)
 var augments: Array = []  # augment ids fitted, at most Augments.MAX_SLOTS
+var loaded_ammo := "round_shot"  # what the guns are loaded with when a fight starts (ship screen)
 var cargo: Dictionary = {}  # cargo id -> count, to sell in port (see Augments)
 var quests: Dictionary = {}  # quest id -> "active" or "done" this voyage (see Hub)
 var boss_pending := false  # the next battle is the Company flagship
@@ -49,6 +50,8 @@ var blockade_left := 0  # blockade ships still to fight, one straight after anot
 var loot_pending := ""  # "battle" or "elite": we've won and are choosing our plunder
 var loot_faction := ""  # whose ship it was (her faction's augments can turn up)
 var battles_won: int = 0
+var battle_pending := false  # a fight has started; continuing the voyage starts it again
+var practice := false  # Stumps' practice battle: never saved (see GameState.start_practice)
 
 
 static func new_run(ship: Dictionary) -> RunState:
@@ -117,12 +120,14 @@ func to_dict() -> Dictionary:
 		"upgrades": upgrades,
 		"augments": augments,
 		"cargo": cargo,
+		"loaded_ammo": loaded_ammo,
 		"loot_pending": loot_pending,
 		"loot_faction": loot_faction,
 		"quests": quests,
 		"boss_pending": boss_pending,
 		"blockade_left": blockade_left,
 		"battles_won": battles_won,
+		"battle_pending": battle_pending,
 	}
 
 
@@ -152,6 +157,7 @@ static func from_dict(data: Dictionary) -> RunState:
 	for ammo_id: Variant in saved_ammo:
 		run.ammo[str(ammo_id)] = int(saved_ammo[ammo_id])
 	run.battles_won = int(data.get("battles_won", 0))
+	run.battle_pending = bool(data.get("battle_pending", false))
 	run.prisoners = int(data.get("prisoners", 0))
 	run.morale = int(data.get("morale", Morale.START))
 	run.rum = int(data.get("rum", Morale.START_RUM))
@@ -181,6 +187,7 @@ static func from_dict(data: Dictionary) -> RunState:
 		run.upgrades[str(u)] = int(ups[u])
 	for a: Variant in data.get("augments", []):
 		run.augments.append(str(a))
+	run.loaded_ammo = str(data.get("loaded_ammo", "round_shot"))
 	var saved_cargo: Dictionary = data.get("cargo", {})
 	for c: Variant in saved_cargo:
 		run.cargo[str(c)] = int(saved_cargo[c])
