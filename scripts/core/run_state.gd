@@ -42,6 +42,7 @@ var reputation: Dictionary = {}  # faction id -> -100..100 (see Reputation)
 var relics: Array = []  # relic ids we carry (see Perks)
 var upgrades: Dictionary = {}  # upgrade id -> level bought (see Perks)
 var augments: Array = []  # augment ids fitted, at most Augments.MAX_SLOTS
+var loaded_ammo := "round_shot"  # what the guns are loaded with when a fight starts (ship screen)
 var cargo: Dictionary = {}  # cargo id -> count, to sell in port (see Augments)
 var quests: Dictionary = {}  # quest id -> "active" or "done" this voyage (see Hub)
 var boss_pending := false  # the next battle is the Company flagship
@@ -117,6 +118,7 @@ func to_dict() -> Dictionary:
 		"upgrades": upgrades,
 		"augments": augments,
 		"cargo": cargo,
+		"loaded_ammo": loaded_ammo,
 		"loot_pending": loot_pending,
 		"loot_faction": loot_faction,
 		"quests": quests,
@@ -181,6 +183,7 @@ static func from_dict(data: Dictionary) -> RunState:
 		run.upgrades[str(u)] = int(ups[u])
 	for a: Variant in data.get("augments", []):
 		run.augments.append(str(a))
+	run.loaded_ammo = str(data.get("loaded_ammo", "round_shot"))
 	var saved_cargo: Dictionary = data.get("cargo", {})
 	for c: Variant in saved_cargo:
 		run.cargo[str(c)] = int(saved_cargo[c])

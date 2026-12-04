@@ -292,61 +292,13 @@ func _enemy_crew_entries() -> Array:
 	return entries
 
 
-## Puts each specialist back at the post they held at the end of the last
-## battle, or else at their trained station, or else anywhere free.
+## Puts each specialist where they belong (see BattleCrew.place_all).
 func _place_crew(view: ShipView, members: Array) -> Array:
-	var placed: Array = []
-	for m: Dictionary in members:
-		var c := BattleCrew.new()
-		c.crew_name = str(m.get("name", ""))
-		c.role = str(m.get("role", ""))
-		c.level = int(m.get("level", 1))
-		c.health = float(m.get("health", BattleCrew.MAX_HEALTH))
-		c.source = m
-		c.color = Color.from_string(str(Data.get_item("crew", c.role).get("color", "")), Color.WHITE)
-		var room: Dictionary = {}
-		var post := view.room_by_id(str(m.get("post", "")))
-		if not post.is_empty() and _free_cell(view, post, placed, null) != null:
-			room = post
-		if room.is_empty():
-			room = _station_room(view, c.station(), placed)
-		if room.is_empty():
-			for r in view.rooms:
-				if _free_cell(view, r, placed, null) != null:
-					room = r
-					break
-		var cell: Vector2 = Vector2.ZERO
-		if not room.is_empty():
-			cell = _free_cell(view, room, placed, null)
-		c.room_id = str(room.get("id", ""))
-		c.pos = cell
-		c.target = cell
-		placed.append(c)
-	return placed
+	return BattleCrew.place_all(view, members)
 
 
-func _station_room(view: ShipView, station: String, crew: Array) -> Dictionary:
-	if station == "guns":
-		var guns := view.gun_room("starboard")  # every battle starts starboard side on
-		if not guns.is_empty() and _free_cell(view, guns, crew, null) != null:
-			return guns
-	for room in view.rooms:
-		if room["type"] == station and _free_cell(view, room, crew, null) != null:
-			return room
-	return {}
-
-
-## A spot in the room nobody is standing on or heading to. Null if the room is full.
 func _free_cell(view: ShipView, room: Dictionary, crew: Array, mover: BattleCrew) -> Variant:
-	for cell in view.cells_of(room):
-		var taken := false
-		for c: BattleCrew in crew:
-			if c != mover and c.alive and c.target.distance_to(cell) < 1.0:
-				taken = true
-				break
-		if not taken:
-			return cell
-	return null
+	return BattleCrew.free_cell(view, room, crew, mover)
 
 
 func _on_ship_clicked(local_point: Vector2) -> void:

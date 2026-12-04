@@ -5,7 +5,7 @@ extends Node
 ## into here (start a run, finish a node, end the run) and never load each
 ## other directly.
 
-enum Screen { MENU, SEA_MAP, BATTLE, EVENT, SHOP, GAME_OVER, SEA_CHART, SHIP_SELECT, LOOT, OUTPOST, HUB }
+enum Screen { MENU, SEA_MAP, BATTLE, EVENT, SHOP, GAME_OVER, SEA_CHART, SHIP_SELECT, LOOT, OUTPOST, HUB, SHIP }
 
 const SCREEN_SCENES := {
 	Screen.MENU: "res://scenes/ui/menu.tscn",
@@ -19,6 +19,7 @@ const SCREEN_SCENES := {
 	Screen.LOOT: "res://scenes/ui/loot.tscn",
 	Screen.OUTPOST: "res://scenes/ui/outpost.tscn",
 	Screen.HUB: "res://scenes/ui/hub.tscn",
+	Screen.SHIP: "res://scenes/ui/ship.tscn",
 }
 
 const STARTING_SHIP := "sloop"
@@ -66,7 +67,8 @@ func continue_run() -> void:
 		change_screen(Screen.SEA_MAP)
 
 
-## Call when the player finishes a node. Moves on, saves, and returns to the map.
+## Call when the player finishes a node. Moves on, saves, and goes to the
+## ship screen (then the map).
 func finish_node() -> void:
 	run.port_taken = false
 	run.loot_pending = ""
@@ -122,7 +124,7 @@ func finish_node() -> void:
 		change_screen(Screen.EVENT)
 		return
 	SaveSystem.save_run(run)
-	change_screen(Screen.SEA_MAP)
+	change_screen(Screen.SHIP)  # look the ship over before choosing where next
 
 
 ## A battle is won: choose the plunder, then sail on. `kind` is "battle" or
